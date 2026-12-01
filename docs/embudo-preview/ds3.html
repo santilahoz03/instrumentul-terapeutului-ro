@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Deblochează reducerea · Programul de 12 Săptămâni</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2B2522;--accent:#e7c86f;--accent-dark:#b8923a;--success:#16a34a;--white:#ffffff}
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap');
+html{font-size:16px}
+body{font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(160deg,#12332a 0%,#1e4a3b 60%,#12332a 100%);min-height:100vh;color:var(--white);display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.notice{background:rgba(253,230,138,.1);border:1px solid rgba(253,230,138,.3);border-radius:8px;padding:8px 16px;font-size:.82rem;color:var(--accent);margin-bottom:28px;text-align:center}
+.title{font-family:"Baloo 2",sans-serif;font-size:clamp(1.3rem,4vw,1.8rem);font-weight:800;text-align:center;margin-bottom:6px}
+.subtitle{color:rgba(255,255,255,.65);text-align:center;font-size:.92rem;margin-bottom:28px}
+/* Plinko board */
+.plinko-wrap{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;margin-bottom:20px}
+#plinko-canvas{display:block;margin:0 auto}
+#drop-btn{display:block;background:var(--accent);color:var(--ink);font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1rem;border:none;border-radius:50px;padding:12px 36px;cursor:pointer;margin:12px auto 0;transition:opacity .15s}
+#drop-btn:disabled{opacity:.4;cursor:not-allowed}
+.game-note{font-size:.78rem;color:rgba(255,255,255,.45);text-align:center;margin-bottom:28px}
+/* Result card */
+#result-card{display:none;background:#fff;color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;margin-top:12px}
+#result-card .discount{font-family:"Baloo 2",sans-serif;font-size:3rem;font-weight:800;color:var(--success)}
+#result-card h3{font-family:"Baloo 2",sans-serif;font-size:1.2rem;font-weight:800;margin:8px 0}
+#result-card .prices{margin:16px 0}
+#result-card .price-orig{text-decoration:line-through;color:#999;font-size:.88rem}
+#result-card .price-final{font-family:"Baloo 2",sans-serif;font-size:2.2rem;font-weight:800;color:var(--ink)}
+#result-card .accept-btn{display:block;background:var(--success);color:#fff;font-weight:800;font-size:1rem;padding:14px;border-radius:12px;border:none;cursor:pointer;width:100%;margin-bottom:10px;text-decoration:none;transition:opacity .15s}
+#result-card .accept-btn:hover{opacity:.9}
+#result-card .decline-btn{display:block;color:#999;font-size:.85rem;text-align:center;padding:8px;cursor:pointer;text-decoration:none;border:1px solid #e5e7eb;border-radius:8px}
+#decline-top{color:rgba(255,255,255,.4);font-size:.82rem;text-align:center;margin-top:12px;text-decoration:none;display:block}
+</style>
+</head>
+<body>
+
+<div class="notice">📌 Joc gratuit — nicio achiziție pentru a juca</div>
+<h1 class="title">Preferi Programul de 12 Săptămâni<br>la jumătate de preț?</h1>
+<p class="subtitle">Lasă bila să cadă și deblochează o reducere de 50%.</p>
+
+<div class="plinko-wrap">
+  <canvas id="plinko-canvas" width="300" height="340"></canvas>
+  <button id="drop-btn">Lansează bila →</button>
+</div>
+<p class="game-note">Jocul este gratuit și nu face nicio achiziție.</p>
+
+<div id="result-card">
+  <div class="discount">-50%</div>
+  <h3>Programul de 12 Săptămâni</h3>
+  <p style="color:#666;font-size:.88rem;margin-bottom:4px">Program structurat pe 12 săptămâni + fișe de progres</p>
+  <div class="prices">
+    <div class="price-orig">40 lei</div>
+    <div class="price-final">20 lei</div>
+  </div>
+  <a href="#" class="accept-btn">✅ DA — Adaug Programul (20 lei)</a>
+  <a href="#" class="decline-btn">Nu, mulțumesc, continui fără</a>
+  <p style="font-size:.75rem;color:#999;margin-top:10px">Plată unică · Garanție 7 zile</p>
+</div>
+
+<a href="#" id="decline-top">Continuă fără program →</a>
+
+<script>
+const canvas = document.getElementById('plinko-canvas');
+const ctx = canvas.getContext('2d');
+const W = 300, H = 340;
+const dropBtn = document.getElementById('drop-btn');
+const resultCard = document.getElementById('result-card');
+
+const ROWS = 7;
+const COLS = 8; // slots = ROWS+1 = 8
+const PEG_R = 5;
+const BALL_R = 8;
+const TOP_Y = 40;
+const BOT_Y = H - 50;
+const ROW_H = (BOT_Y - TOP_Y) / (ROWS + 1);
+
+// Build pegs
+function pegPos(row, col) {
+  const offset = (row % 2 === 0) ? 0 : 15;
+  const x = 30 + offset + col * ((W - 60) / (COLS - 1 + (row % 2 === 0 ? 0 : 0.5)));
+  const y = TOP_Y + (row + 1) * ROW_H;
+  return {x, y};
+}
+
+// TARGET slot = 4 (middle, wins 50%)
+const TARGET_SLOT = 3;
+const SLOT_W = (W - 40) / COLS;
+function slotX(i) { return 20 + i * SLOT_W + SLOT_W / 2; }
+
+function drawBoard(ballX, ballY) {
+  ctx.clearRect(0, 0, W, H);
+  // Background
+  ctx.fillStyle = '#12332a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Pegs
+  for (let r = 0; r < ROWS; r++) {
+    const cols = (r % 2 === 0) ? COLS : COLS - 1;
+    for (let c = 0; c < cols; c++) {
+      const p = pegPos(r, c);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, PEG_R, 0, 2 * Math.PI);
+      ctx.fillStyle = '#e7c86f';
+      ctx.fill();
+    }
+  }
+
+  // Slots
+  for (let i = 0; i < COLS; i++) {
+    const sx = 20 + i * SLOT_W;
+    ctx.fillStyle = i === TARGET_SLOT ? '#b8923a' : '#163a2e';
+    ctx.fillRect(sx + 2, BOT_Y, SLOT_W - 4, 40);
+    ctx.fillStyle = i === TARGET_SLOT ? '#163a2e' : '#e7c86f';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(i === TARGET_SLOT ? '50%' : (i < TARGET_SLOT ? ['5%','10%','15%','20%'][i] : ['20%','15%','10%','5%'][i - TARGET_SLOT - 1]), slotX(i), BOT_Y + 20);
+  }
+
+  // Ball
+  if (ballX !== null) {
+    ctx.beginPath();
+    ctx.arc(ballX, ballY, BALL_R, 0, 2 * Math.PI);
+    const grad = ctx.createRadialGradient(ballX - 2, ballY - 2, 1, ballX, ballY, BALL_R);
+    grad.addColorStop(0, '#fff');
+    grad.addColorStop(1, '#c0c8d8');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+}
+
+// Pre-compute path to target slot
+function buildPath() {
+  // Start at center top
+  const startX = W / 2;
+  const startY = 10;
+  const path = [{x: startX, y: startY}];
+
+  let x = startX;
+  for (let r = 0; r < ROWS; r++) {
+    const y = TOP_Y + (r + 1) * ROW_H;
+    // Nudge toward target slot
+    const targetX = slotX(TARGET_SLOT);
+    const diff = targetX - x;
+    const nudge = Math.sign(diff) * (Math.random() * 15 + 8);
+    x = Math.max(25, Math.min(W - 25, x + nudge));
+    path.push({x, y});
+  }
+  // Final: land in target slot
+  path.push({x: slotX(TARGET_SLOT), y: BOT_Y + 10});
+  return path;
+}
+
+drawBoard(null, null);
+
+let dropping = false;
+dropBtn.addEventListener('click', () => {
+  if (dropping) return;
+  dropping = true;
+  dropBtn.disabled = true;
+
+  const path = buildPath();
+  let seg = 0;
+  const duration = 2800;
+  const start = performance.now();
+
+  function animate(now) {
+    const elapsed = now - start;
+    const totalT = elapsed / duration;
+
+    if (totalT >= 1) {
+      drawBoard(slotX(TARGET_SLOT), BOT_Y + 10);
+      setTimeout(showResult, 400);
+      return;
+    }
+
+    // Which segment?
+    const segCount = path.length - 1;
+    const segT = totalT * segCount;
+    const si = Math.min(Math.floor(segT), segCount - 1);
+    const t = segT - si;
+    const a = path[si], b = path[si + 1];
+    const bx = a.x + (b.x - a.x) * t;
+    const by = a.y + (b.y - a.y) * t;
+    drawBoard(bx, by);
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+});
+
+function showResult() {
+  document.getElementById('decline-top').style.display = 'none';
+  resultCard.style.display = 'block';
+  resultCard.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+</script>
+</body>
+</html>
