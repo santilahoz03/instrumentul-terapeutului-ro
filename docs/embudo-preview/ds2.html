@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Deblochează reducerea · Pachet pentru Cazuri Dificile</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2B2522;--accent:#e7c86f;--accent-dark:#b8923a;--success:#16a34a;--white:#ffffff}
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap');
+html{font-size:16px}
+body{font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(160deg,#12332a 0%,#1e4a3b 60%,#12332a 100%);min-height:100vh;color:var(--white);display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.notice{background:rgba(253,230,138,.1);border:1px solid rgba(253,230,138,.3);border-radius:8px;padding:8px 16px;font-size:.82rem;color:var(--accent);margin-bottom:28px;text-align:center}
+.title{font-family:"Baloo 2",sans-serif;font-size:clamp(1.3rem,4vw,1.8rem);font-weight:800;text-align:center;margin-bottom:6px}
+.subtitle{color:rgba(255,255,255,.65);text-align:center;font-size:.92rem;margin-bottom:28px}
+/* Scratch card */
+.scratch-wrap{position:relative;width:300px;height:180px;margin:0 auto 20px;border-radius:16px;overflow:hidden}
+.scratch-reveal{position:absolute;inset:0;background:#163a2e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:1}
+.scratch-reveal .disc{font-family:"Baloo 2",sans-serif;font-size:3rem;font-weight:800;color:var(--accent)}
+.scratch-reveal p{color:rgba(255,255,255,.7);font-size:.88rem}
+#scratch-canvas{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair;border-radius:16px}
+#reveal-btn{display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:.85rem;padding:8px 20px;border-radius:8px;cursor:pointer;margin-bottom:16px}
+.game-note{font-size:.78rem;color:rgba(255,255,255,.45);text-align:center;margin-bottom:28px}
+/* Result card */
+#result-card{display:none;background:#fff;color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;margin-top:12px}
+#result-card .discount{font-family:"Baloo 2",sans-serif;font-size:3rem;font-weight:800;color:var(--success)}
+#result-card h3{font-family:"Baloo 2",sans-serif;font-size:1.2rem;font-weight:800;margin:8px 0}
+#result-card .prices{margin:16px 0}
+#result-card .price-orig{text-decoration:line-through;color:#999;font-size:.88rem}
+#result-card .price-final{font-family:"Baloo 2",sans-serif;font-size:2.2rem;font-weight:800;color:var(--ink)}
+#result-card .accept-btn{display:block;background:var(--success);color:#fff;font-weight:800;font-size:1rem;padding:14px;border-radius:12px;border:none;cursor:pointer;width:100%;margin-bottom:10px;text-decoration:none;transition:opacity .15s}
+#result-card .accept-btn:hover{opacity:.9}
+#result-card .decline-btn{display:block;color:#999;font-size:.85rem;text-align:center;padding:8px;cursor:pointer;text-decoration:none;border:1px solid #e5e7eb;border-radius:8px;transition:background .15s}
+#result-card .decline-btn:hover{background:#f3f4f6}
+#result-card .note{font-size:.75rem;color:#999;margin-top:10px}
+#decline-top{color:rgba(255,255,255,.4);font-size:.82rem;text-align:center;margin-top:12px;text-decoration:none;display:block}
+#decline-top:hover{color:rgba(255,255,255,.65)}
+</style>
+</head>
+<body>
+
+<div class="notice">🪙 Răzuiește pentru a dezvălui — gratis, fără achiziție</div>
+<h1 class="title">Preferi Pachetul pentru Cazuri Dificile<br>la jumătate de preț?</h1>
+<p class="subtitle">Răzuiește cardul pentru a-ți debloca reducerea de 50%.</p>
+
+<div class="scratch-wrap">
+  <div class="scratch-reveal">
+    <div class="disc">-50%</div>
+    <p>Pachet pentru Cazuri Dificile</p>
+  </div>
+  <canvas id="scratch-canvas" width="300" height="180"></canvas>
+</div>
+
+<button id="reveal-btn" aria-label="Dezvăluie reducerea fără a răzui">Dezvăluie reducerea</button>
+<p class="game-note">Jocul este gratuit și nu face nicio achiziție.</p>
+
+<div id="result-card">
+  <div class="discount">-50%</div>
+  <h3>Pachet pentru Cazuri Dificile</h3>
+  <p style="color:#666;font-size:.88rem;margin-bottom:4px">Scenarii și întrebări pentru momentele dificile</p>
+  <div class="prices">
+    <div class="price-orig">45 lei</div>
+    <div class="price-final">23 lei</div>
+  </div>
+  <a href="#" class="accept-btn" id="accept-ds2">✅ DA — Adaug Pachetul (23 lei)</a>
+  <a href="#" class="decline-btn" id="decline-ds2">Nu, mulțumesc, continui fără</a>
+  <p class="note">Plată unică · Garanție 7 zile · Comanda ta precedentă e în siguranță</p>
+</div>
+
+<a href="#" id="decline-top">Continuă fără pachet →</a>
+
+<script>
+const canvas = document.getElementById('scratch-canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const DPR = window.devicePixelRatio || 1;
+const revealBtn = document.getElementById('reveal-btn');
+const resultCard = document.getElementById('result-card');
+
+// Scale for retina
+canvas.style.width = W + 'px';
+canvas.style.height = H + 'px';
+canvas.width = W * DPR;
+canvas.height = H * DPR;
+ctx.scale(DPR, DPR);
+
+// Draw scratch layer
+function drawScratchLayer() {
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#b0b8cc');
+  grad.addColorStop(0.5, '#d4d8e2');
+  grad.addColorStop(1, '#b0b8cc');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.25)';
+  for (let i = 0; i < 8; i++) {
+    ctx.fillRect(Math.random() * W, Math.random() * H, 2, Math.random() * 60 + 10);
+  }
+  ctx.fillStyle = 'rgba(26,39,71,.55)';
+  ctx.font = 'bold 15px "Nunito",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Răzuiește aici pentru a dezvălui reducerea', W / 2, H / 2 - 12);
+  ctx.font = '12px "Nunito",sans-serif';
+  ctx.fillText('( sau folosește un deget )', W / 2, H / 2 + 12);
+}
+drawScratchLayer();
+
+// Show reveal button after 1s (accessibility)
+setTimeout(() => { revealBtn.style.display = 'block'; }, 1000);
+
+ctx.globalCompositeOperation = 'destination-out';
+let isDrawing = false;
+let revealed = false;
+let cells = null;
+
+function initCells() {
+  if (cells) return;
+  const cols = 20, rows = 12;
+  cells = new Array(cols * rows).fill(false);
+}
+
+function markCell(x, y) {
+  const cols = 20, rows = 12;
+  const cw = W / cols, ch = H / rows;
+  const ci = Math.floor(x / cw), ri = Math.floor(y / ch);
+  if (ci >= 0 && ci < cols && ri >= 0 && ri < rows) cells[ri * cols + ci] = true;
+}
+
+function scratchedRatio() {
+  if (!cells) return 0;
+  return cells.filter(Boolean).length / cells.length;
+}
+
+function scratch(x, y) {
+  ctx.beginPath();
+  ctx.arc(x, y, 22, 0, 2 * Math.PI);
+  ctx.fill();
+  markCell(x, y);
+  if (!revealed && scratchedRatio() > 0.4) reveal();
+}
+
+function reveal() {
+  if (revealed) return;
+  revealed = true;
+  ctx.clearRect(0, 0, W, H);
+  setTimeout(showResult, 300);
+}
+
+function showResult() {
+  document.getElementById('decline-top').style.display = 'none';
+  resultCard.style.display = 'block';
+  resultCard.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+revealBtn.addEventListener('click', reveal);
+
+canvas.addEventListener('pointerdown', e => {
+  initCells();
+  isDrawing = true;
+  canvas.setPointerCapture(e.pointerId);
+  const r = canvas.getBoundingClientRect();
+  scratch(e.clientX - r.left, e.clientY - r.top);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  const r = canvas.getBoundingClientRect();
+  scratch(e.clientX - r.left, e.clientY - r.top);
+});
+canvas.addEventListener('pointerup', () => { isDrawing = false; });
+canvas.addEventListener('pointercancel', () => { isDrawing = false; });
+</script>
+</body>
+</html>
