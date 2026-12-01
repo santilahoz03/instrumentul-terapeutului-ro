@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Deblochează reducerea · Protocoale de Ședință</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2B2522;--accent:#e7c86f;--accent-dark:#b8923a;--paper:#fffdf8;--success:#16a34a;--danger:#dc2626;--white:#ffffff}
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap');
+html{font-size:16px}
+body{font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(160deg,#12332a 0%,#1e4a3b 60%,#12332a 100%);min-height:100vh;color:var(--white);display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.notice{background:rgba(253,230,138,.1);border:1px solid rgba(253,230,138,.3);border-radius:8px;padding:8px 16px;font-size:.82rem;color:var(--accent);margin-bottom:28px;text-align:center}
+.title{font-family:"Baloo 2",sans-serif;font-size:clamp(1.3rem,4vw,1.8rem);font-weight:800;text-align:center;margin-bottom:6px}
+.subtitle{color:rgba(255,255,255,.65);text-align:center;font-size:.92rem;margin-bottom:28px}
+.wheel-wrap{position:relative;width:280px;height:280px;margin:0 auto 24px}
+#wheel{border-radius:50%;box-shadow:0 0 32px rgba(253,230,138,.3),0 0 0 6px #244f40}
+.pointer{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid var(--accent);filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+#spin-btn{display:block;background:var(--accent);color:var(--ink);font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.05rem;border:none;border-radius:50px;padding:14px 40px;cursor:pointer;margin:0 auto 20px;transition:opacity .15s;min-width:200px}
+#spin-btn:disabled{opacity:.4;cursor:not-allowed}
+.game-note{font-size:.78rem;color:rgba(255,255,255,.45);text-align:center;margin-bottom:28px}
+/* Result card */
+#result-card{display:none;background:#fff;color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;margin-top:12px}
+#result-card .discount{font-family:"Baloo 2",sans-serif;font-size:3rem;font-weight:800;color:var(--success)}
+#result-card h3{font-family:"Baloo 2",sans-serif;font-size:1.2rem;font-weight:800;margin:8px 0}
+#result-card .prices{margin:16px 0}
+#result-card .price-orig{text-decoration:line-through;color:#999;font-size:.88rem}
+#result-card .price-final{font-family:"Baloo 2",sans-serif;font-size:2.2rem;font-weight:800;color:var(--ink)}
+#result-card .accept-btn{display:block;background:var(--success);color:#fff;font-weight:800;font-size:1rem;padding:14px;border-radius:12px;border:none;cursor:pointer;width:100%;margin-bottom:10px;text-decoration:none;transition:opacity .15s}
+#result-card .accept-btn:hover{opacity:.9}
+#result-card .decline-btn{display:block;color:#999;font-size:.85rem;text-align:center;padding:8px;cursor:pointer;text-decoration:none;border:1px solid #e5e7eb;border-radius:8px;transition:background .15s}
+#result-card .decline-btn:hover{background:#f3f4f6}
+#result-card .note{font-size:.75rem;color:#999;margin-top:10px}
+/* Decline always visible */
+#decline-top{color:rgba(255,255,255,.4);font-size:.82rem;text-align:center;margin-top:12px;text-decoration:none;display:block}
+#decline-top:hover{color:rgba(255,255,255,.65)}
+</style>
+</head>
+<body>
+
+<div class="notice">🎰 Învârte roata — gratis, fără nicio achiziție</div>
+<h1 class="title">Preferi Protocoalele de Ședință<br>la jumătate de preț?</h1>
+<p class="subtitle">Deblochează o reducere promoțională de 50% învârtind roata.</p>
+
+<div class="wheel-wrap">
+  <canvas id="wheel" width="280" height="280"></canvas>
+  <div class="pointer"></div>
+</div>
+
+<button id="spin-btn">Învârte roata →</button>
+<p class="game-note">Jocul este gratuit și nu face nicio achiziție.</p>
+
+<div id="result-card">
+  <div class="discount">-50%</div>
+  <h3>Protocoale de Ședință Gata de Folosit</h3>
+  <p style="color:#666;font-size:.88rem;margin-bottom:4px">10 protocoale de ședință, gata de folosit</p>
+  <div class="prices">
+    <div class="price-orig">50 lei</div>
+    <div class="price-final">25 lei</div>
+  </div>
+  <a href="#" class="accept-btn" id="accept-ds1">✅ DA — Adaug Protocoalele (25 lei)</a>
+  <a href="#" class="decline-btn" id="decline-ds1">Nu, mulțumesc, continui fără</a>
+  <p class="note">Plată unică · Garanție 7 zile · Comanda ta precedentă e în siguranță</p>
+</div>
+
+<a href="#" id="decline-top">Continuă fără protocoale →</a>
+
+<script>
+const SEGMENTS = ['5%','10%','15%','20%','50%','5%','10%','15%'];
+const COLORS = ['#244f40','#2e6350','#244f40','#2e6350','#b8923a','#244f40','#2e6350','#244f40'];
+const TEXT_COLORS = ['#e7c86f','#e7c86f','#e7c86f','#e7c86f','#163a2e','#e7c86f','#e7c86f','#e7c86f'];
+const N = SEGMENTS.length;
+const ARC = (2 * Math.PI) / N;
+const TARGET_IDX = 4; // 50%
+
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const spinBtn = document.getElementById('spin-btn');
+const resultCard = document.getElementById('result-card');
+let currentAngle = 0;
+let spinning = false;
+
+function drawWheel(angle) {
+  ctx.clearRect(0, 0, 280, 280);
+  const cx = 140, cy = 140, r = 136;
+  for (let i = 0; i < N; i++) {
+    const start = angle + i * ARC - Math.PI / 2;
+    const end = start + ARC;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.fillStyle = COLORS[i];
+    ctx.fill();
+    ctx.strokeStyle = '#163a2e';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + ARC / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = TEXT_COLORS[i];
+    ctx.font = 'bold 15px "Nunito",sans-serif';
+    ctx.fillText(SEGMENTS[i], r - 10, 5);
+    ctx.restore();
+  }
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.fillStyle = '#e7c86f';
+  ctx.fill();
+  ctx.fillStyle = '#163a2e';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('⭐', cx, cy);
+}
+
+drawWheel(0);
+
+spinBtn.addEventListener('click', () => {
+  if (spinning) return;
+  spinning = true;
+  spinBtn.disabled = true;
+
+  // Target: sector TARGET_IDX under pointer (top = -π/2)
+  const targetMid = TARGET_IDX * ARC + ARC / 2;
+  const targetAngle = -Math.PI / 2 - targetMid;
+  const extra = (Math.floor(Math.random() * 4) + 5) * 2 * Math.PI;
+  const finalAngle = targetAngle + extra;
+  const duration = 4000;
+  const start = performance.now();
+  const startAngle = currentAngle;
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function animate(now) {
+    const elapsed = now - start;
+    const t = Math.min(elapsed / duration, 1);
+    currentAngle = startAngle + (finalAngle - startAngle) * easeOut(t);
+    drawWheel(currentAngle);
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = finalAngle;
+      drawWheel(currentAngle);
+      spinning = false;
+      showResult();
+    }
+  }
+  requestAnimationFrame(animate);
+});
+
+function showResult() {
+  document.getElementById('decline-top').style.display = 'none';
+  resultCard.style.display = 'block';
+  resultCard.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+</script>
+</body>
+</html>
