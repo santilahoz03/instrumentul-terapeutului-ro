@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Deblochează reducerea · Setul pentru Grupuri și Ateliere</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2B2522;--accent:#e7c86f;--accent-dark:#b8923a;--success:#16a34a;--white:#ffffff}
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap');
+html{font-size:16px}
+body{font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(160deg,#12332a 0%,#1e4a3b 60%,#12332a 100%);min-height:100vh;color:var(--white);display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.notice{background:rgba(253,230,138,.1);border:1px solid rgba(253,230,138,.3);border-radius:8px;padding:8px 16px;font-size:.82rem;color:var(--accent);margin-bottom:28px;text-align:center}
+.title{font-family:"Baloo 2",sans-serif;font-size:clamp(1.3rem,4vw,1.8rem);font-weight:800;text-align:center;margin-bottom:6px}
+.subtitle{color:rgba(255,255,255,.65);text-align:center;font-size:.92rem;margin-bottom:28px}
+/* Boxes */
+.boxes-wrap{display:flex;gap:16px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.box-btn{background:none;border:none;cursor:pointer;padding:0;transition:transform .15s}
+.box-btn:hover:not(:disabled) .box-body{box-shadow:0 0 20px rgba(253,230,138,.4)}
+.box-btn:disabled{cursor:default}
+.box-label{color:rgba(255,255,255,.5);font-size:.8rem;text-align:center;margin-top:6px}
+/* SVG box */
+.box-body{transition:box-shadow .15s}
+.box-btn .reveal-text{opacity:0;transition:opacity .4s}
+.box-btn.chosen .box-top{transform:rotate(-45deg) translate(-8px,-20px);transition:transform .5s ease}
+.box-btn.chosen .reveal-text{opacity:1}
+.box-btn.unchosen{opacity:.35}
+.game-note{font-size:.78rem;color:rgba(255,255,255,.45);text-align:center;margin-bottom:28px}
+/* Result */
+#result-card{display:none;background:#fff;color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;margin-top:12px}
+#result-card .discount{font-family:"Baloo 2",sans-serif;font-size:3rem;font-weight:800;color:var(--success)}
+#result-card h3{font-family:"Baloo 2",sans-serif;font-size:1.2rem;font-weight:800;margin:8px 0}
+#result-card .prices{margin:16px 0}
+#result-card .price-orig{text-decoration:line-through;color:#999;font-size:.88rem}
+#result-card .price-final{font-family:"Baloo 2",sans-serif;font-size:2.2rem;font-weight:800;color:var(--ink)}
+#result-card .accept-btn{display:block;background:var(--success);color:#fff;font-weight:800;font-size:1rem;padding:14px;border-radius:12px;border:none;cursor:pointer;width:100%;margin-bottom:10px;text-decoration:none}
+#result-card .decline-btn{display:block;color:#999;font-size:.85rem;text-align:center;padding:8px;cursor:pointer;text-decoration:none;border:1px solid #e5e7eb;border-radius:8px}
+#decline-top{color:rgba(255,255,255,.4);font-size:.82rem;text-align:center;margin-top:12px;text-decoration:none;display:block}
+</style>
+</head>
+<body>
+
+<div class="notice">🎁 Joc gratuit — alege o cutie pentru a debloca reducerea</div>
+<h1 class="title">Preferi Setul pentru Grupuri și Ateliere<br>la jumătate de preț?</h1>
+<p class="subtitle">Alege o cutie și deblochează o reducere de 50%. Toate cutiile conțin aceeași reducere.</p>
+
+<div class="boxes-wrap" id="boxes-container">
+  <button class="box-btn" data-idx="0" aria-label="Alege cutia 1">
+    <svg class="box-body" width="90" height="100" viewBox="0 0 90 100">
+      <rect x="8" y="38" width="74" height="56" rx="4" fill="#244f40" stroke="#e7c86f" stroke-width="2"/>
+      <line x1="45" y1="38" x2="45" y2="94" stroke="#e7c86f" stroke-width="1.5"/>
+      <line x1="8" y1="66" x2="82" y2="66" stroke="#e7c86f" stroke-width="1.5"/>
+      <rect x="2" y="28" width="86" height="16" rx="3" fill="#b8923a"/>
+      <text x="45" y="40" font-family="sans-serif" font-size="10" font-weight="bold" fill="#163a2e" text-anchor="middle" dominant-baseline="middle">CUTIA 1</text>
+      <text class="reveal-text" x="45" y="68" font-family="Lexend,sans-serif" font-size="22" font-weight="800" fill="#e7c86f" text-anchor="middle" dominant-baseline="middle">-50%</text>
+    </svg>
+    <div class="box-label">Cutia 1</div>
+  </button>
+  <button class="box-btn" data-idx="1" aria-label="Alege cutia 2">
+    <svg class="box-body" width="90" height="100" viewBox="0 0 90 100">
+      <rect x="8" y="38" width="74" height="56" rx="4" fill="#244f40" stroke="#e7c86f" stroke-width="2"/>
+      <line x1="45" y1="38" x2="45" y2="94" stroke="#e7c86f" stroke-width="1.5"/>
+      <line x1="8" y1="66" x2="82" y2="66" stroke="#e7c86f" stroke-width="1.5"/>
+      <rect x="2" y="28" width="86" height="16" rx="3" fill="#b8923a"/>
+      <text x="45" y="40" font-family="sans-serif" font-size="10" font-weight="bold" fill="#163a2e" text-anchor="middle" dominant-baseline="middle">CUTIA 2</text>
+      <text class="reveal-text" x="45" y="68" font-family="Lexend,sans-serif" font-size="22" font-weight="800" fill="#e7c86f" text-anchor="middle" dominant-baseline="middle">-50%</text>
+    </svg>
+    <div class="box-label">Cutia 2</div>
+  </button>
+  <button class="box-btn" data-idx="2" aria-label="Alege cutia 3">
+    <svg class="box-body" width="90" height="100" viewBox="0 0 90 100">
+      <rect x="8" y="38" width="74" height="56" rx="4" fill="#244f40" stroke="#e7c86f" stroke-width="2"/>
+      <line x1="45" y1="38" x2="45" y2="94" stroke="#e7c86f" stroke-width="1.5"/>
+      <line x1="8" y1="66" x2="82" y2="66" stroke="#e7c86f" stroke-width="1.5"/>
+      <rect x="2" y="28" width="86" height="16" rx="3" fill="#b8923a"/>
+      <text x="45" y="40" font-family="sans-serif" font-size="10" font-weight="bold" fill="#163a2e" text-anchor="middle" dominant-baseline="middle">CUTIA 3</text>
+      <text class="reveal-text" x="45" y="68" font-family="Lexend,sans-serif" font-size="22" font-weight="800" fill="#e7c86f" text-anchor="middle" dominant-baseline="middle">-50%</text>
+    </svg>
+    <div class="box-label">Cutia 3</div>
+  </button>
+</div>
+<p class="game-note">Jocul este gratuit și nu face nicio achiziție.</p>
+
+<div id="result-card">
+  <div class="discount">-50%</div>
+  <h3>Setul pentru Grupuri și Ateliere</h3>
+  <p style="color:#666;font-size:.88rem;margin-bottom:4px">Cartonașe pentru grupuri + ghid de facilitare</p>
+  <div class="prices">
+    <div class="price-orig">35 lei</div>
+    <div class="price-final">18 lei</div>
+  </div>
+  <a href="#" class="accept-btn">✅ DA — Adaug Setul (18 lei)</a>
+  <a href="#" class="decline-btn">Nu, mulțumesc, continui fără</a>
+  <p style="font-size:.75rem;color:#999;margin-top:10px">Plată unică · Garanție 7 zile</p>
+</div>
+
+<a href="#" id="decline-top">Continuă fără set →</a>
+
+<script>
+const btns = document.querySelectorAll('.box-btn');
+const bc = document.getElementById('boxes-container');
+const resultCard = document.getElementById('result-card');
+let chosen = false;
+
+btns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (chosen) return;
+    chosen = true;
+    btns.forEach(b => {
+      b.disabled = true;
+      if (b !== btn) b.classList.add('unchosen');
+      else b.classList.add('chosen');
+    });
+    setTimeout(() => {
+      if (bc) bc.style.display = 'none';
+      document.getElementById('decline-top').style.display = 'none';
+      resultCard.style.display = 'block';
+      resultCard.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }, 700);
+  });
+});
+</script>
+</body>
+</html>
